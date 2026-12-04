@@ -1,0 +1,3 @@
+/Users/samirashalal/Downloads/ifsa/proglang/IPL/mini8/build/CMakeFiles/hello_primes.dir
+/Users/samirashalal/Downloads/ifsa/proglang/IPL/mini8/build/CMakeFiles/edit_cache.dir
+/Users/samirashalal/Downloads/ifsa/proglang/IPL/mini8/build/CMakeFiles/rebuild_cache.dir

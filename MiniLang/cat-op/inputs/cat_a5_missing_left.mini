@@ -1,0 +1,2 @@
+// CAT-A syntax error. Expected: stderr "inputs/cat_a5_missing_left.mini:2:20: parse: expected expression", exit 1
+fun main() { print =^..^= 3; }

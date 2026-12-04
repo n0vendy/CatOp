@@ -1,0 +1,2 @@
+// CAT-B runtime error (the cat really is a string). Expected: stderr "runtime: left operand of '*' must be number", exit 1
+fun main() { var x = 1; print (=^..^=) * 2; }

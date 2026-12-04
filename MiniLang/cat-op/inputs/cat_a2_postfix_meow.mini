@@ -1,0 +1,7 @@
+// CAT-A ordinary. Expected stdout: meow (exit 0)
+fun find(n) {
+  for (var i = 0; i < 10; i = i + 1) {
+    if (i * i == n) { return i; }
+  }
+}
+fun main() { print find(17) =^..^=; }

@@ -1,0 +1,14 @@
+// CAT-B ordinary. Expected stdout (exit 0):
+//   { n = 3, total = 1, i = 1 }
+//   { n = 3, total = 3, i = 2 }
+//   { n = 3, total = 6, i = 3 }
+//   6
+fun sum(n) {
+  var total = 0;
+  for (var i = 1; i <= n; i = i + 1) {
+    total = total + i;
+    print =^..^=;
+  }
+  return total;
+}
+fun main() { print sum(3); }

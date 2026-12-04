@@ -1,0 +1,8 @@
+// CAT-B boundary. Expected stdout (exit 0):
+//   { x = 2, y = 3 }
+//   { x = 1 }
+fun main() {
+  var x = 1;
+  { var x = 2; var y = 3; print =^..^=; }
+  print =^..^=;
+}

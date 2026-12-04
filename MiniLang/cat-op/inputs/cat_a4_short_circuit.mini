@@ -1,0 +1,6 @@
+// CAT-A boundary. Expected stdout: 5, 2, 2 (mark(1) never runs; exit 0)
+fun mark(x) { print x; return x; }
+fun main() {
+  print 5 =^..^= mark(1);
+  print nil =^..^= mark(2);
+}

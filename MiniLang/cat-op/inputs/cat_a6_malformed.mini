@@ -1,0 +1,2 @@
+// CAT-A lexical error. Expected: stderr "inputs/cat_a6_malformed.mini:2:22: lex: malformed cat operator, expected '=^..^='", exit 1
+fun main() { print 1 =^.^= 2; }

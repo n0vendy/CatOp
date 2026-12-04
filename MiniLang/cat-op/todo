@@ -1,0 +1,9 @@
+step                    file                    a                           b
+1. done                 token.hpp               make cat token (both)
+2. done                 token.cpp               name operator CAT below arithmetic operations but above == (both)
+3.                      lexer.cpp               make lexer recognize operator and throw appropriate errors for malformed operator
+4.                      ast.hpp                 define expression (both)
+5.                      ast.cpp                 code expression (both)
+6.                      parser.cpp
+7.                      resolver.cpp
+8.                      codegen.cpp

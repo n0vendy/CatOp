@@ -1,0 +1,2 @@
+// CAT-B lexical error. Expected: stderr "inputs/cat_b5_malformed.mini:2:20: lex: malformed cat operator, expected '=^..^='", exit 1
+fun main() { print =^.^=; }

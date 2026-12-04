@@ -1,0 +1,8 @@
+// CAT-B ordinary. Expected stdout (exit 0):
+//   { name = "tom", ok = true, nothing = nil }
+fun main() {
+  var name = "tom";
+  var ok = true;
+  var nothing = nil;
+  print =^..^=;
+}
