@@ -178,8 +178,18 @@ private:
 
   void identifier() {
     // TODO WEEK03: read the entire name, classify it, then add its token.
-    throw CompileError(Phase::Lex, source_.name(), source_.span(start_, 1),
-                       "TODO WEEK03: implement identifier scanning");
+    // Inspect the next unread character with peek().
+    // Continue while the supplied isAsciiAlphaNumeric predicate accepts it
+    while(isAsciiAlphaNumeric(peek())){
+      // Consume only accepted continuation characters with advance()
+      advance();
+    }
+
+    // Take the complete slice starting at start_ with length current_ - start_
+    std::string token(contents_.substr(start_, current_ - start_));
+    // Pass that complete slice to identifierKind(), then append exactly one token using addToken()
+    addToken(identifierKind(token));
+
   }
 
   void number() {
