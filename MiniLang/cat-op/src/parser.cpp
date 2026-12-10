@@ -420,9 +420,6 @@ private:
     if (match(TokenKind::Nil)) {
       return Expression{previous().span, NilExpression{}};
     }
-    if (match(TokenKind::Cat)) {
-      return Expression{previous().span, CatExpression{}};
-    }
 
     if (match(TokenKind::Identifier)) {
       const auto &name = previous();

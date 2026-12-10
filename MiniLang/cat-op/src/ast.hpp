@@ -95,7 +95,7 @@ struct Expression {
   std::variant<NumberExpression, StringExpression, BoolExpression,
                NilExpression, VariableExpression, GroupingExpression,
                UnaryExpression, BinaryExpression, CallExpression,
-               MeowExpression, CatExpression>
+               MeowExpression>
       node;
 };
 

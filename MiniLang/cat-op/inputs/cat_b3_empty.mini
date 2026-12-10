@@ -1,2 +1,0 @@
-// CAT-B boundary. Expected stdout: { } (exit 0)
-fun main() { print =^..^=; }

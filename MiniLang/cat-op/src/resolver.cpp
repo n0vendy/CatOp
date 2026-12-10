@@ -231,13 +231,15 @@ private:
     if (auto *binary = std::get_if<BinaryExpression>(&expression.node)) {
       resolveExpression(*binary->left);
       resolveExpression(*binary->right);
+      return;
     }
-
-    // 7. cat a doesn't need anything probably?
-    // cat b take snapshot of socope
-    //   scopes_ innermost to outermost, (resolveName() ?) and collect {name, binding.id} for each binding (no values yet)
-    //   skip undefined and shadowed
-    //   sort by id and store in CatExpression::snapshot.
+// meowexperession resolves left side, then right side if there is one
+    if (auto *meow = std::get_if<MeowExpression>(&expression.node)) {
+      resolveExpression(*meow->left);
+      if (meow->right != nullptr) {
+        resolveExpression(*meow->right);
+      }
+    }
   }
 
   const SourceText &source_;

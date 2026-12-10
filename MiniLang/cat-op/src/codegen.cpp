@@ -30,9 +30,13 @@ void emitFunctionSignature(std::ostringstream &output,
                            const FunctionDeclaration &function) {
   output << "mini::Value " << generatedFunctionName(function.resolved_id.value())
          << '(';
-  if (!function.parameters.empty()) {
-    // TODO WEEK09: emit comma-separated by-value parameter declarations.
-    throw CompileError(Phase::Codegen, "TODO WEEK09: implement parameter emission");
+  for (size_t i = 0; i < function.parameters.size(); ++i) {
+    if (i > 0) {
+      output << ", ";
+    }
+    output << "[[maybe_unused]] mini::Value "
+           << generatedVariableName(
+                  function.parameters[i].resolved_id.value());
   }
   output << ')';
 }
@@ -100,9 +104,10 @@ public:
 
   void emitStatement(const Statement &statement,
                      const std::size_t indentation = 2) {
-    if (std::holds_alternative<ReturnStatement>(statement.node)) {
-      // TODO WEEK09: emit the expression and a C++ return statement.
-      throw CompileError(Phase::Codegen, "TODO WEEK09: implement return emission");
+    if (auto *ret = std::get_if<ReturnStatement>(&statement.node)) {
+      const auto value = emitExpression(ret->expression, indentation);
+      writeLine(indentation, "return " + value + ";");
+      return;
     }
 
     if (const auto *print = std::get_if<PrintStatement>(&statement.node)) {
@@ -209,9 +214,12 @@ private:
                              const std::size_t indentation) {
     if (const auto *call = std::get_if<CallExpression>(&expression.node)) {
       std::string arguments;
-      if (!call->arguments.empty()) {
-        // TODO WEEK09: emit argument temporaries from left to right.
-        throw CompileError(Phase::Codegen, "TODO WEEK09: implement argument emission");
+      for (size_t i = 0; i < call->arguments.size(); ++i) {
+        auto arg_temp = emitExpression(call->arguments[i], indentation);
+        if (i > 0) {
+          arguments += ", ";
+        }
+        arguments += arg_temp;
       }
       return emitTemporary(generatedFunctionName(call->resolved_id.value()) +
                                "(" + arguments + ")",
@@ -285,8 +293,33 @@ private:
                            indentation);
     }
 
-    // 8. cat a, emit expression
+// emit expression = meowexpression -> new emitMeow()
+    if (const auto *meow = std::get_if<MeowExpression>(&expression.node)) {
+      return emitMeow(*meow, indentation);
+    }
+
     throw CompileError(Phase::Codegen, "unsupported expression node");
+  }
+// write expression
+  std::string emitMeow(const MeowExpression &meow,
+                       const std::size_t indentation) {
+    const auto left = emitExpression(*meow.left, indentation);
+    const auto result = nextTemporary();
+    writeLine(indentation, "mini::Value " + result + ";");
+
+    writeLine(indentation,
+              "if (std::holds_alternative<std::monostate>(" + left + ")) {");
+    if (meow.right != nullptr) {
+      const auto right = emitExpression(*meow.right, indentation + 2);
+      writeLine(indentation + 2, result + " = " + right + ";");
+    } else {
+      writeLine(indentation + 2,
+                result + " = mini::Value{std::string{\"meow\"}};");
+    }
+    writeLine(indentation, "} else {");
+    writeLine(indentation + 2, result + " = " + left + ";");
+    writeLine(indentation, "}");
+    return result;
   }
 
   std::string emitLogical(const BinaryExpression &binary,

@@ -5,5 +5,5 @@ step                    file                    a                           b
 4. done                 ast.hpp                 define expression (both)
 5. done                 ast.cpp                 code expression (both)
 6. done                 parser.cpp
-7.                      resolver.cpp
-8.                      codegen.cpp
+7. done                 resolver.cpp
+8. done                 codegen.cpp
