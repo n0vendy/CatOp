@@ -115,12 +115,6 @@ inline std::string formatValueForOutput(const Value &value) {
   return "nil";
 }
 
-// CAT-B [step 9 of 9]: add inline std::string inspectValue(const Value &)
-//   It works like formatValueForOutput, but strings come back wrapped in
-//   quotes, so "5" and 5 look different in a snapshot.
-//   (Option A needs no runtime change: the nil check is generated
-//   directly by codegen.)
-
 inline void printValue(const Value &value) {
   std::cout << formatValueForOutput(value) << '\n';
 }

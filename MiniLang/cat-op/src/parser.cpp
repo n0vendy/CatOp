@@ -254,17 +254,49 @@ private:
                      BlockStatement{std::move(statements)}};
   }
 
-  // 6. cat a, new lowest precedence level; expression() calls meowFallback() before logicOr():
-  //     Expression(?) meowFallback():
-  //       left = logicOr()
-  //       if the next token is the cat token:
-  //         consume
-  //          if the next token can start an expression
-  //            right = meowFallback()
-  //          else
-  //            right = nullptr ("meow")
-  //       return left or new node?
-  Expression expression() { return logicOr(); } // ?
+  Expression expression() { return meowFallback(); }
+
+  // meow_expr -> or_expr ( "=^..^=" meow_expr? )?
+  // expression() calls new meowFallback()
+  // left = logicOr()
+  // if cat follow, consume
+  // if next token can start expression (right = meowFallback())
+  // else postfix
+  Expression meowFallback() {
+    auto left = logicOr();
+    if (!match(TokenKind::Cat)) {
+      return left;
+    }
+    auto &cat_token = previous();
+    if (!startsExpression()) {
+      auto span = spanFrom(left.span, cat_token.span);
+      return Expression{
+          span, MeowExpression{std::make_unique<Expression>(std::move(left)),
+                               nullptr}};
+    }
+    auto right = meowFallback();
+    auto span = spanFrom(left.span, right.span);
+    return Expression{
+        span, MeowExpression{std::make_unique<Expression>(std::move(left)),
+                             std::make_unique<Expression>(std::move(right))}};
+  }
+
+  bool startsExpression() const noexcept {
+    switch (peek().kind) {
+    case TokenKind::Number:
+    case TokenKind::String:
+    case TokenKind::True:
+    case TokenKind::False:
+    case TokenKind::Nil:
+    case TokenKind::Identifier:
+    case TokenKind::LeftParen:
+    case TokenKind::Bang:
+    case TokenKind::Minus:
+      return true;
+    default:
+      return false;
+    }
+  }
 
   Expression logicOr() {
     auto left = logicAnd();
@@ -388,10 +420,10 @@ private:
     if (match(TokenKind::Nil)) {
       return Expression{previous().span, NilExpression{}};
     }
-    // 6. cat
-    //   if match(TokenKind::Cat), return
-    //      Expression{previous().span, CatExpression{}}
-  
+    if (match(TokenKind::Cat)) {
+      return Expression{previous().span, CatExpression{}};
+    }
+
     if (match(TokenKind::Identifier)) {
       const auto &name = previous();
       if (match(TokenKind::LeftParen)) {

@@ -84,23 +84,18 @@ struct CallExpression {
   std::optional<FunctionId> resolved_id;
 };
 
-// 4. cat a, probably:
-//   struct MeowExpression {
-//     ExpressionPtr left;
-//     ExpressionPtr right;
-//   };
-//
-//    cat b, maybe:
-//   struct CatEntry { std::string name; SymbolId id; };
-//   struct CatExpression {
-//     ?
-//   };
+// left =^..^= right, or postfix left =^..^=
+struct MeowExpression {
+  ExpressionPtr left;
+  ExpressionPtr right; // can b nullptr
+};
 
 struct Expression {
   SourceSpan span;
   std::variant<NumberExpression, StringExpression, BoolExpression,
                NilExpression, VariableExpression, GroupingExpression,
-               UnaryExpression, BinaryExpression, CallExpression>
+               UnaryExpression, BinaryExpression, CallExpression,
+               MeowExpression, CatExpression>
       node;
 };
 

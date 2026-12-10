@@ -286,13 +286,6 @@ private:
     }
 
     // 8. cat a, emit expression
-    //
-    // cat b, emit CatExpression (string)
-    //   string = "{ ", 
-    //   for each snapshot entry append
-    //      name + " = " + mini::inspectValue(generatedVariableName(entry.id)) bc values exist now,
-    //   comma, " }"
-
     throw CompileError(Phase::Codegen, "unsupported expression node");
   }
 

@@ -138,12 +138,10 @@ private:
       addToken(match('=') ? TokenKind::BangEqual : TokenKind::Bang);
       return;
     case '=':
-      // 3. cat a and b; before ==/= decision, check
-      //      if next characters are "^..^=" (use peek / peekNext)
-      //      if yes
-      //          addToken(the cat kind) and return.
-      //      if it starts like cat ("=^") but malformed (ex. "=^.^="),
-      //          throw Phase::Lex CompileError (ex. "malformed cat operator, expected '=^..^='")
+      if (peek() == '^') {
+        catOperator();
+        return;
+      }
       addToken(match('=') ? TokenKind::EqualEqual : TokenKind::Equal);
       return;
     case '<':
@@ -189,6 +187,20 @@ private:
 
     const auto text = contents_.substr(start_, current_ - start_);
     addToken(identifierKind(text));
+  }
+
+// if = && next character ^, must be catop
+// can use match()
+// consume ^..^=
+// if not ^..^=, must be malformed
+  void catOperator() {
+    if (match('^') && match('.') && match('.') && match('^') && match('=')) {
+      addToken(TokenKind::Cat);
+      return;
+    }
+    throw CompileError(Phase::Lex, source_.name(),
+                       source_.span(start_, current_ - start_),
+                       "malformed cat operator, expected '=^..^='");
   }
 
   void number() {

@@ -105,7 +105,17 @@ void formatExpression(std::ostringstream &output, const Expression &expression) 
     formatExpression(output, *binary->right);
     output << ')';
   }
-  // 5. cat a/b print expression
+  // meow ast = (meow left right), (meow LEFT)
+  if (const auto *meow = std::get_if<MeowExpression>(&expression.node)) {
+    output << "(meow ";
+    formatExpression(output, *meow->left);
+    if (meow->right != nullptr) {
+      output << ' ';
+      formatExpression(output, *meow->right);
+    }
+    output << ')';
+    return;
+  }
 }
 
 void formatStatement(std::ostringstream &output, const Statement &statement,
