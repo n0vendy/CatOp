@@ -55,8 +55,10 @@ private:
 
     if (auto *variable = std::get_if<VarStatement>(&statement.node)) {
       // TODO WEEK04: declare, resolve the initializer, define, then return.
-      throw CompileError(Phase::Resolve, source_.name(), variable->name_span,
-                         "TODO WEEK04: resolve variable declaration");
+      declare(*variable);
+      resolveExpression(variable->initializer);
+      define(variable->name);
+      return;
     }
 
     if (auto *assignment =
@@ -74,10 +76,11 @@ private:
     }
 
     if (auto *block = std::get_if<BlockStatement>(&statement.node)) {
-      (void)block;
       // TODO WEEK04: begin scope, resolve the block's statements, end scope.
-      throw CompileError(Phase::Resolve, source_.name(), statement.span,
-                         "TODO WEEK04: implement block scope");
+      beginScope();
+      resolveStatements(block->statements);
+      endScope();
+      return;
     }
 
     throw CompileError(Phase::Resolve, source_.name(), statement.span,
@@ -85,16 +88,25 @@ private:
   }
 
   void declare(VarStatement &variable) {
-    (void)next_symbol_;
     // TODO WEEK04: insert an undefined binding; reject duplicates; record its ID.
-    throw CompileError(Phase::Resolve, source_.name(), variable.name_span,
-                       "TODO WEEK04: declare variable '" + variable.name + "'");
+    Scope &scope = scopes_.back();
+    SymbolId id = next_symbol_;
+    auto [it, inserted] = scope.emplace(variable.name, Binding{id, false});
+    if (!inserted) {
+      throw CompileError(Phase::Resolve, source_.name(), variable.name_span,
+                         "duplicate variable '" + variable.name + "' in the same scope");
+    }
+    variable.resolved_id = id;
+    ++next_symbol_;
   }
 
   void define(const std::string &name) {
     // TODO WEEK04: mark the existing current-scope binding as defined.
-    throw CompileError(Phase::Resolve, source_.name(),
-                       "TODO WEEK04: define variable '" + name + "'");
+    Scope &scope = scopes_.back();
+    auto it = scope.find(name);
+    if (it != scope.end()) {
+      it->second.defined = true;
+    }
   }
 
   SymbolId resolveName(const std::string &name, const SourceSpan span) const {

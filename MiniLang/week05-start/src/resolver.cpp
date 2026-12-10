@@ -63,8 +63,9 @@ private:
     if (auto *assignment =
             std::get_if<AssignmentStatement>(&statement.node)) {
       // TODO WEEK05: bind the target, resolve the value, then return.
-      throw CompileError(Phase::Resolve, source_.name(), assignment->name_span,
-                         "TODO WEEK05: bind assignment target and value");
+      assignment->resolved_id = resolveName(assignment->name, assignment->name_span);
+      resolveExpression(assignment->value);
+      return;
     }
 
     if (auto *expression =
@@ -101,20 +102,28 @@ private:
 
   SymbolId resolveName(const std::string &name, const SourceSpan span) const {
     // TODO WEEK05: search scopes from inner to outer; reject undefined bindings.
-    throw CompileError(Phase::Resolve, source_.name(), span,
-                       "TODO WEEK05: implement name lookup for '" + name + "'");
+    for(auto it = scopes_.rbegin(); it != scopes_.rend(); ++it){
+      auto bind_it = it->find(name);
+      if(bind_it != it->end()) {
+        if (!bind_it->second.defined) {
+          throw CompileError(Phase::Resolve, source_.name(), span, 
+                            "cannot read variable '" + name + "' in its own initializer");
+        }
+        return bind_it->second.id;
+      }
+    }
+    throw CompileError(Phase::Resolve, source_.name(), span, "unknown variable '" + name + "'");
   }
 
   void resolveExpression(Expression &expression) {
-    if (std::holds_alternative<VariableExpression>(expression.node)) {
-      // TODO WEEK05: annotate this read with its declaration's existing ID.
-      throw CompileError(Phase::Resolve, source_.name(), expression.span,
-                         "TODO WEEK05: bind variable read");
+    if (VariableExpression *variable = std::get_if<VariableExpression>(&expression.node)) {
+        variable->resolved_id = resolveName(variable->name, expression.span);
+      return;
     }
-    if (std::holds_alternative<GroupingExpression>(expression.node)) {
+    if (GroupingExpression *grouping = std::get_if<GroupingExpression>(&expression.node)) {
       // TODO WEEK05: resolve the owned expression recursively.
-      throw CompileError(Phase::Resolve, source_.name(), expression.span,
-                         "TODO WEEK05: resolve grouped expression");
+      resolveExpression(*grouping->expression);
+      return;
     }
     // Literals need no name resolution and remain a working baseline.
   }

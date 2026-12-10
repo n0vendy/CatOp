@@ -1,6 +1,7 @@
 # CatOp
 ## a new coalescing cat operator ( =^..^= ) for mini language
 
+MiniLang/cat-op
 Created for Programming Languages course Autumn 2026 instructed by Professor Karel Šafr
 
 ### example uses:
