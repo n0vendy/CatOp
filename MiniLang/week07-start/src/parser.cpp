@@ -235,11 +235,14 @@ private:
 
   Expression term() {
     auto left = factor();
-    if (check(TokenKind::Plus) || check(TokenKind::Minus)) {
+    while (check(TokenKind::Plus) || check(TokenKind::Minus)) {
       // TODO WEEK07: Replace this guard with a loop building a left-associated
       // binary expression. Read the right operand with factor().
-      throw CompileError(Phase::Parse, source_.name(), peek().span,
-                         "TODO WEEK07: implement addition and subtraction parsing");
+      auto &op_token = advance();
+      auto op = op_token.kind == TokenKind::Plus ? BinaryOperator::Add
+                                 : BinaryOperator::Subtract;
+      auto right = factor();
+      left = binaryExpression(std::move(left), op, std::move(right));
     }
     return left;
   }
@@ -258,8 +261,14 @@ private:
     if (check(TokenKind::Bang) || check(TokenKind::Minus)) {
       // TODO WEEK07: consume the operator, recursively parse its operand,
       // and return a unary node with the complete source span.
-      throw CompileError(Phase::Parse, source_.name(), peek().span,
-                         "TODO WEEK07: implement unary operator parsing");
+      auto &op_token = advance();
+      auto op = op_token.kind == TokenKind::Bang ? UnaryOperator::LogicalNot
+                                 : UnaryOperator::Negate;
+      auto operand = unary();
+      auto span = spanFrom(op_token.span, operand.span);
+      UnaryExpression unary_node{
+          op, std::make_unique<Expression>(std::move(operand))};
+      return Expression{span, std::move(unary_node)};
     }
     return primary();
   }
