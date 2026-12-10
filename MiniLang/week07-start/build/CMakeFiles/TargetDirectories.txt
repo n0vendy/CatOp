@@ -1,4 +1,0 @@
-/Users/samirashalal/Downloads/ifsa/proglang/IPL/MiniLang/week07-start/build/CMakeFiles/mini_compiler.dir
-/Users/samirashalal/Downloads/ifsa/proglang/IPL/MiniLang/week07-start/build/CMakeFiles/minic.dir
-/Users/samirashalal/Downloads/ifsa/proglang/IPL/MiniLang/week07-start/build/CMakeFiles/edit_cache.dir
-/Users/samirashalal/Downloads/ifsa/proglang/IPL/MiniLang/week07-start/build/CMakeFiles/rebuild_cache.dir
